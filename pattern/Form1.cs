@@ -1,17 +1,28 @@
+using DataAccessLayer;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Model;
+using Ninject;
+
 namespace pattern
 {
     public partial class Form1 : Form
     {
-        private List<Employee> employees;
+        private readonly Logic _logic;
         private int employeeIndex;
+
         public Form1()
         {
             InitializeComponent();
             InitializeListView();
+
+            IKernel kernel = new StandardKernel(new ConfigModule());
+            _logic = kernel.Get<Logic>();
+
             ButtonScienceDegree.Visible = false;
             ButtonCertficate.Visible = false;
             ButtonChangeBank.Visible = false;
-            employees = new List<Employee>();
+
+            UpdateView();
         }
 
         private void ButtonCreateEmployee_Click(object sender, EventArgs e)
@@ -23,7 +34,7 @@ namespace pattern
                 return;
             }
             string name = EmployeeNameTextBox.Text;
-            if (name.IsWhiteSpace() || name == null)
+            if (string.IsNullOrWhiteSpace(name))
             {
                 MessageBox.Show("Имя не может быть пустым:");
                 return;
@@ -34,41 +45,10 @@ namespace pattern
                 MessageBox.Show("Сначала выберите банк");
                 return;
             }
-            IBankService bankService;
-            switch (bankservstring)
-            {
-                case "Сбербанк":
-                    bankService = new Sberbank();
-                    break;
-                case "Газпромбанк":
-                    bankService = new Gazprombank();
-                    break;
-                default:
-                    MessageBox.Show("Ошибка");
-                    return;
-            }
 
-            switch (profession)
-            {
-                case "Ученый":
-                    employees.Add(new Scientist(name, (double)EmployeeBaseSalaryNumeric.Value, bankService));
-                    break;
-
-                case "Инженер":
-                    employees.Add(new Engineer(name, (double)EmployeeBaseSalaryNumeric.Value, bankService));
-                    break;
-
-                case "Менеджер":
-                    employees.Add(new Manager(name, (double)EmployeeBaseSalaryNumeric.Value, bankService));
-                    break;
-
-                default:
-                    MessageBox.Show("Ошибка"); return;
-            }
+            _logic.AddEmployee(name, (double)EmployeeBaseSalaryNumeric.Value, profession, bankservstring);
             UpdateView();
-            employeeIndex = employees.Count - 1;
             MessageBox.Show("Работник успешно добавлен!");
-
         }
 
         private void InitializeListView()
@@ -84,22 +64,26 @@ namespace pattern
             listView1.Columns.Add("Банк", 100);
             listView1.Columns.Add("Профессия и др.", 3000);
         }
+
         private void UpdateView()
         {
             listView1.Items.Clear();
+            var employees = _logic.GetAllEmployees();
             for (int i = 0; i < employees.Count; i++)
             {
-                var item = new ListViewItem(i.ToString())
+                var emp = employees[i];
+                var item = new ListViewItem(emp.ID.ToString())
                 {
-                    Tag = i
+                    Tag = emp.ID
                 };
-                item.SubItems.Add(employees[i].Name);
-                item.SubItems.Add(employees[i].CalculateSalary().ToString());
-                item.SubItems.Add(employees[i].BankService.Name.ToString());
-                item.SubItems.Add(employees[i].GetInfo());
+                item.SubItems.Add(emp.Name);
+                item.SubItems.Add(emp.CalculateSalary().ToString());
+                item.SubItems.Add(emp.BankService.Name);
+                item.SubItems.Add(emp.GetInfo());
                 listView1.Items.Add(item);
             }
-            richTextBox1.Text = employees[employeeIndex].GetInfo();
+            if (employees.Count > 0 && employeeIndex >= 0 && employeeIndex < employees.Count)
+                richTextBox1.Text = employees[employeeIndex].GetInfo();
         }
 
         private void ButtonScienceDegree_Click(object sender, EventArgs e)
@@ -107,12 +91,12 @@ namespace pattern
             string themeOfDissertation = DissertationTitleTextBox.Text;
             int yearOfDissertation = (int)DissertationYaerNumeric.Value;
             string scienceField = ScienceTextBox.Text;
-            if (themeOfDissertation == null || scienceField == null)
+            if (string.IsNullOrWhiteSpace(themeOfDissertation) || string.IsNullOrWhiteSpace(scienceField))
             {
                 MessageBox.Show("Сначала заполните данные");
                 return;
             }
-            employees[employeeIndex] = new AcademicDegree(employees[employeeIndex],themeOfDissertation, yearOfDissertation, scienceField);
+            _logic.AddAcademicDegree(employeeIndex, themeOfDissertation, yearOfDissertation, scienceField);
             UpdateView();
         }
 
@@ -120,12 +104,12 @@ namespace pattern
         {
             int yearOfCertificate = (int)YearCertificateNumeric.Value;
             string certificatetitle = CertfifcateTextBox.Text;
-            if (certificatetitle == null)
+            if (string.IsNullOrWhiteSpace(certificatetitle))
             {
                 MessageBox.Show("Сначала заполните данные");
                 return;
             }
-            employees[employeeIndex] = new IntermidiateEnglishCertificate(employees[employeeIndex], certificatetitle, yearOfCertificate);
+            _logic.AddCertificate(employeeIndex, certificatetitle, yearOfCertificate);
             UpdateView();
         }
 
@@ -137,26 +121,13 @@ namespace pattern
                 MessageBox.Show("Сначала выберите банк");
                 return;
             }
-            IBankService bankService;
-            switch (bankservstring)
-            {
-                case "Сбербанк":
-                    bankService = new Sberbank();
-                    break;
-                case "Газпромбанк":
-                    bankService = new Gazprombank();
-                    break;
-                default:
-                    MessageBox.Show("Ошибка");
-                    return;
-            }
-            employees[employeeIndex].SetBankService(bankService);
+            _logic.ChangeBank(employeeIndex, bankservstring);
             UpdateView();
         }
 
         private void listView1_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (listView1.SelectedItems.Count==0 || (int)listView1.SelectedItems[0].Tag == null)
+            if (listView1.SelectedItems.Count == 0 || listView1.SelectedItems[0].Tag == null)
             {
                 ButtonScienceDegree.Visible = false;
                 ButtonCertficate.Visible = false;
@@ -165,7 +136,10 @@ namespace pattern
             else
             {
                 employeeIndex = (int)listView1.SelectedItems[0].Tag;
-                richTextBox1.Text = employees[employeeIndex].GetInfo();
+                var employees = _logic.GetAllEmployees();
+                var employee = employees.FirstOrDefault(x => x.ID == employeeIndex);
+                //MessageBox.Show(employee.ToString());
+                richTextBox1.Text = employee.GetInfo();
                 ButtonScienceDegree.Visible = true;
                 ButtonCertficate.Visible = true;
                 ButtonChangeBank.Visible = true;

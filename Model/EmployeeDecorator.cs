@@ -2,12 +2,12 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace pattern
+namespace Model
 {
     public abstract class EmployeeDecorator : Employee
     {
         protected Employee employee;
-        public EmployeeDecorator(Employee employee) : base(employee.Name, employee.BaseSalary, employee.BankService)
+        public EmployeeDecorator(Employee employee) : base(employee.ID, employee.Name, employee.BaseSalary, employee.BankService)
         {
             this.employee = employee;
         }

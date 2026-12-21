@@ -2,11 +2,11 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace pattern
+namespace Model
 {
     public class Manager : Employee
     {
-        public Manager(string name, double baseSalary, IBankService bankService) : base(name, baseSalary, bankService)
+        public Manager(int id, string name, double baseSalary, IBankService bankService) : base(id, name, baseSalary, bankService)
         {
         }
         public override string GetInfo()

@@ -1,3 +1,7 @@
 <Solution>
+  <Project Path="DataAccessLayer/DataAccessLayer.csproj" Id="7e96a520-6642-42b9-8c98-793ceb074986" />
+  <Project Path="Model/Model.csproj" Id="33a2ff2a-c7dd-4129-83a8-53cdf419f9b6" />
   <Project Path="pattern/pattern.csproj" />
+  <Project Path="Presenter/Presenter.csproj" Id="4f568f60-a629-4892-8ae8-2110b4690039" />
+  <Project Path="Shared/Shared.csproj" Id="f639bec2-da12-4253-8e6d-8b7d5c6dedb0" />
 </Solution>

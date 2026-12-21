@@ -2,16 +2,18 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace pattern
+namespace Model
 {
     public abstract class Employee
     {
+        public int ID {  get; set; }
         public string Name { get; set; }
         public double BaseSalary { get; set; }
         public IBankService BankService { get; set; }
 
-        public Employee(string name, double baseSalary, IBankService bankService)
+        public Employee(int id, string name, double baseSalary, IBankService bankService)
         {
+            ID = id; 
             Name = name;
             BaseSalary = baseSalary;
             BankService = bankService;
