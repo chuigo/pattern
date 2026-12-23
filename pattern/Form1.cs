@@ -22,6 +22,11 @@ namespace pattern
             ButtonChangeBank.Visible = false;
         }
 
+        /// <summary>
+        /// Добавляет сотрудника
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void ButtonCreateEmployee_Click(object sender, EventArgs e)
         {
             string profession = (string)EmployeeCategoryComboBox.SelectedItem;
@@ -46,6 +51,9 @@ namespace pattern
             AddEmployeeClicked?.Invoke(new EmployeeEventArgs(name, (double)EmployeeBaseSalaryNumeric.Value, profession, bankName));
         }
 
+        /// <summary>
+        /// Инициализирует листвью
+        /// </summary>
         private void InitializeListView()
         {
             listView1.MultiSelect = false;
@@ -82,6 +90,11 @@ namespace pattern
             richTextBox1.Text = info;
         }
 
+        /// <summary>
+        /// Добавляет ученую степень
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void ButtonScienceDegree_Click(object sender, EventArgs e)
         {
             string themeOfDissertation = DissertationTitleTextBox.Text;
@@ -95,6 +108,11 @@ namespace pattern
             AddDegreeClicked?.Invoke(new DegreeEventArgs(themeOfDissertation, yearOfDissertation, scienceField));
         }
 
+        /// <summary>
+        /// Добавляет сертификат
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void ButtonCertficate_Click(object sender, EventArgs e)
         {
             int yearOfCertificate = (int)YearCertificateNumeric.Value;
@@ -106,7 +124,12 @@ namespace pattern
             }
             AddCertificateClicked?.Invoke(new CertificateEventArgs(certificatetitle, yearOfCertificate));
         }
-
+        
+        /// <summary>
+        /// Меняет банк
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void ButtonChangeBank_Click(object sender, EventArgs e)
         {
             string bankName = (string)BankChangeComboBox.SelectedItem;
@@ -118,6 +141,11 @@ namespace pattern
             ChangeBankClicked?.Invoke(new BankEventArgs(bankName));
         }
 
+        /// <summary>
+        /// Испускает событие о изменении листвью индекса
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void listView1_SelectedIndexChanged(object sender, EventArgs e)
         {
             if (listView1.SelectedItems.Count == 0 || listView1.SelectedItems[0].Tag == null)
