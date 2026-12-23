@@ -3,17 +3,27 @@ using System.Collections.Generic;
 using System.Text;
 using DataAccessLayer;
 using Ninject.Modules;
+using Shared;
 
 namespace Model
 {
     public class ConfigModule : NinjectModule
     {
-        private const string connectionstring = @"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=C:\Users\chuigo\source\repos\pattern\DataAccessLayer\Database1.mdf;Database=PatternDB;Integrated Security=True";
+        private const string connectionstring =
+           @"Data Source=(LocalDB)\MSSQLLocalDB;Database=PatternDB;Integrated Security=True";
+
         public override void Load()
         {
-            Bind<DBContext>().ToSelf().InSingletonScope().WithConstructorArgument("connectionstring", connectionstring);
+            using (var context = new DBContext(connectionstring))
+            {
+                context.Database.EnsureCreated();
+            }
+            Bind<DBContext>().ToSelf()
+                .InSingletonScope()
+                .WithConstructorArgument("connectionstring", connectionstring);
             Bind(typeof(IRepository<>)).To(typeof(EntityRepository<>)).InSingletonScope();
-            Bind<Logic>().ToSelf().InSingletonScope();
+            Bind<IModel>().To<Logic>().InSingletonScope();
         }
     }
 }
+

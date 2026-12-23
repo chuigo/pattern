@@ -1,28 +1,25 @@
-using DataAccessLayer;
-using Microsoft.EntityFrameworkCore.Metadata;
-using Model;
-using Ninject;
+using Shared;
+using System;
+using System.Windows.Forms;
 
 namespace pattern
 {
-    public partial class Form1 : Form
+    public partial class Form1 : Form, IView
     {
-        private readonly Logic _logic;
-        private int employeeIndex;
+        public event Action<EmployeeEventArgs> AddEmployeeClicked;
+        public event Action<CertificateEventArgs> AddCertificateClicked;
+        public event Action<DegreeEventArgs> AddDegreeClicked;
+        public event Action<BankEventArgs> ChangeBankClicked;
+        public event Action<EmployeeEventArgs> IndexListChanged;
 
         public Form1()
         {
             InitializeComponent();
             InitializeListView();
 
-            IKernel kernel = new StandardKernel(new ConfigModule());
-            _logic = kernel.Get<Logic>();
-
             ButtonScienceDegree.Visible = false;
             ButtonCertficate.Visible = false;
             ButtonChangeBank.Visible = false;
-
-            UpdateView();
         }
 
         private void ButtonCreateEmployee_Click(object sender, EventArgs e)
@@ -39,16 +36,14 @@ namespace pattern
                 MessageBox.Show("Имя не может быть пустым:");
                 return;
             }
-            string bankservstring = (string)EmplyeeBankComboBox.SelectedItem;
-            if (bankservstring == null)
+            string bankName = (string)EmplyeeBankComboBox.SelectedItem;
+            if (bankName == null)
             {
                 MessageBox.Show("Сначала выберите банк");
                 return;
             }
 
-            _logic.AddEmployee(name, (double)EmployeeBaseSalaryNumeric.Value, profession, bankservstring);
-            UpdateView();
-            MessageBox.Show("Работник успешно добавлен!");
+            AddEmployeeClicked?.Invoke(new EmployeeEventArgs(name, (double)EmployeeBaseSalaryNumeric.Value, profession, bankName));
         }
 
         private void InitializeListView()
@@ -65,25 +60,26 @@ namespace pattern
             listView1.Columns.Add("Профессия и др.", 3000);
         }
 
-        private void UpdateView()
+        public void UpdateScreen(List<EmployeeViewDTO> employees)
         {
             listView1.Items.Clear();
-            var employees = _logic.GetAllEmployees();
-            for (int i = 0; i < employees.Count; i++)
+            foreach (var emp in employees)
             {
-                var emp = employees[i];
                 var item = new ListViewItem(emp.ID.ToString())
                 {
                     Tag = emp.ID
                 };
                 item.SubItems.Add(emp.Name);
-                item.SubItems.Add(emp.CalculateSalary().ToString());
-                item.SubItems.Add(emp.BankService.Name);
-                item.SubItems.Add(emp.GetInfo());
+                item.SubItems.Add(emp.Salary.ToString());
+                item.SubItems.Add(emp.BankName);
+                item.SubItems.Add(emp.Info);
                 listView1.Items.Add(item);
             }
-            if (employees.Count > 0 && employeeIndex >= 0 && employeeIndex < employees.Count)
-                richTextBox1.Text = employees[employeeIndex].GetInfo();
+        }
+
+        public void ShowEmployeeInfo(string info)
+        {
+            richTextBox1.Text = info;
         }
 
         private void ButtonScienceDegree_Click(object sender, EventArgs e)
@@ -96,8 +92,7 @@ namespace pattern
                 MessageBox.Show("Сначала заполните данные");
                 return;
             }
-            _logic.AddAcademicDegree(employeeIndex, themeOfDissertation, yearOfDissertation, scienceField);
-            UpdateView();
+            AddDegreeClicked?.Invoke(new DegreeEventArgs(themeOfDissertation, yearOfDissertation, scienceField));
         }
 
         private void ButtonCertficate_Click(object sender, EventArgs e)
@@ -109,20 +104,18 @@ namespace pattern
                 MessageBox.Show("Сначала заполните данные");
                 return;
             }
-            _logic.AddCertificate(employeeIndex, certificatetitle, yearOfCertificate);
-            UpdateView();
+            AddCertificateClicked?.Invoke(new CertificateEventArgs(certificatetitle, yearOfCertificate));
         }
 
         private void ButtonChangeBank_Click(object sender, EventArgs e)
         {
-            string bankservstring = (string)BankChangeComboBox.SelectedItem;
-            if (bankservstring == null)
+            string bankName = (string)BankChangeComboBox.SelectedItem;
+            if (bankName == null)
             {
                 MessageBox.Show("Сначала выберите банк");
                 return;
             }
-            _logic.ChangeBank(employeeIndex, bankservstring);
-            UpdateView();
+            ChangeBankClicked?.Invoke(new BankEventArgs(bankName));
         }
 
         private void listView1_SelectedIndexChanged(object sender, EventArgs e)
@@ -132,14 +125,12 @@ namespace pattern
                 ButtonScienceDegree.Visible = false;
                 ButtonCertficate.Visible = false;
                 ButtonChangeBank.Visible = false;
+                IndexListChanged?.Invoke(new EmployeeEventArgs(-1));
             }
             else
             {
-                employeeIndex = (int)listView1.SelectedItems[0].Tag;
-                var employees = _logic.GetAllEmployees();
-                var employee = employees.FirstOrDefault(x => x.ID == employeeIndex);
-                //MessageBox.Show(employee.ToString());
-                richTextBox1.Text = employee.GetInfo();
+                int id = (int)listView1.SelectedItems[0].Tag;
+                IndexListChanged?.Invoke(new EmployeeEventArgs(id));
                 ButtonScienceDegree.Visible = true;
                 ButtonCertficate.Visible = true;
                 ButtonChangeBank.Visible = true;

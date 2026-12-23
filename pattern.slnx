@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="AppRunner/AppRunner.csproj" Id="d0c8418f-20db-49b8-b7b9-7e1544abbd73" />
   <Project Path="DataAccessLayer/DataAccessLayer.csproj" Id="7e96a520-6642-42b9-8c98-793ceb074986" />
   <Project Path="Model/Model.csproj" Id="33a2ff2a-c7dd-4129-83a8-53cdf419f9b6" />
   <Project Path="pattern/pattern.csproj" />

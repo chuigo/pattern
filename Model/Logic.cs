@@ -6,8 +6,9 @@ using Shared;
 
 namespace Model
 {
-    public class Logic
+    public class Logic : IModel
     {
+        public event Action<MainEventArgs> DataChanged;
         private readonly IRepository<EmployeeDTO> _employees;
         private readonly IRepository<AcademicDegreeDTO> _degrees;
         private readonly IRepository<IntermidiateEnglishCertificateDTO> _certificates;
@@ -20,10 +21,11 @@ namespace Model
         }
         public List<EmployeeViewDTO> GetAllEmployees()
         {
+            var result = new List<EmployeeViewDTO>();
+
             var employees = _employees.GetAll().ToList();
             var degreesAll = _degrees.GetAll().ToList();
             var certificatesAll = _certificates.GetAll().ToList();
-            var result = new List<EmployeeViewDTO>();
             foreach (var entity in employees)
             {
                 IBankService bank;
@@ -61,10 +63,10 @@ namespace Model
         public void ChangeBank(int employeeId, string bankName)
         {
             var entity = _employees.ReadByID(employeeId);
-            if (entity == null)
-                throw new Exception($"ID {employeeId} не найден");
+            if (entity == null) throw new Exception($"ID {employeeId} не найден");
             entity.BankName = bankName;
             _employees.Update(entity);
+            DataChanged?.Invoke(new MainEventArgs(GetAllEmployees()));
         }
         public void AddEmployee(string name, double baseSalary, string profession, string bankName)
         {
@@ -75,6 +77,7 @@ namespace Model
                 Profession = profession,
                 BankName = bankName
             });
+            DataChanged?.Invoke(new MainEventArgs(GetAllEmployees()));
         }
         public void AddAcademicDegree(int employeeId, string title, int year, string area)
         {
@@ -85,6 +88,7 @@ namespace Model
                 Year = year,
                 ScienceArea = area
             });
+            DataChanged?.Invoke(new MainEventArgs(GetAllEmployees()));
         }
         public void AddCertificate(int employeeId, string title, int year)
         {
@@ -94,6 +98,7 @@ namespace Model
                 ExaminationTitle = title,
                 YearOfCertificate = year
             });
+            DataChanged?.Invoke(new MainEventArgs(GetAllEmployees()));
         }
         public EmployeeViewDTO MapToDto(Employee employee)
         {
